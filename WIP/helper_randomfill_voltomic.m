@@ -1,5 +1,5 @@
 function [outarray, split, list, atom] = helper_randomfill_voltomic(...
-    inarray,layers,iters,memvol,vesvec,memskel,vesvol,density,opt)
+    inarray,layers,iters,memvol,vesvec,memskel,vesvol,density,pix,opt)
 %[outarray, split] = helper_randomfill(inarray,layers,iters,memvol,vesvec,memskel,vesvol,density,opt)
 %shared function for adding particles randomly, used for generating models and adding distractors
 arguments
@@ -12,6 +12,7 @@ arguments
     vesvol = 0 %the other part of the jank
     density = 0.4 %vector of max densities equal to that of layers
     %opt.type = 'particle'
+    pix = 0
     opt.graph = 0
     opt.memvol = 0
 end
@@ -292,11 +293,17 @@ for i=1:iters(ww)
                     
                     % need rotation
                     arot = set(which).adat{sub};
+                    arot(:,1:3) = arot(:,1:3)+com*pix;
                     atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
                 else
                     [split] = fnsplitplace(split,set(which).vol,set(which).id,flags,loc,{tform});
                     list = fnlist(list,set(which),com);
                     %list.(set(which).id)(end+1,:) = com;
+                    for sub=1:numel(set(which).adat)
+                        arot = set(which).adat{sub};
+                        arot(:,1:3) = arot(:,1:3)+com*pix;
+                        atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
+                    end
                 end
                 if ismem==1 && strcmp(set(which).type,'vesicle')
                     [memin] = helper_arrayinsert(memin,-rot,loc);
