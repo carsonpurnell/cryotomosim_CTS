@@ -284,17 +284,19 @@ for i=1:iters(ww)
             [rot,tform,loc,err,com] = testcyto(inarray,locmap,sumvol,4);
             counts.f = counts.f + err; counts.s = counts.s + abs(err-1);
             
+            acom = com-[0.5,0.5,0.4]; % adjust center of mass to better match vol
+            
             if err==0 %on success, place in splits and working array
                 [inarray] = helper_arrayinsert(inarray,rot,loc);
                 
-                atf = tform.T(1:3,1:3);
+                atf = tform.T(1:3,1:3); % atomic transform matrix
                 if sub~=0
                     split.(set(which).id{sub}) = helper_arrayinsert(split.(set(which).id{sub}),rot,loc);
                     list.(set(which).id{sub})(end+1,:) = com;
                     
-                    % need rotation
+                    
                     arot = set(which).adat{sub};
-                    arot(:,1:3) = arot(:,1:3)*atf+com*pix;
+                    arot(:,1:3) = arot(:,[2,1,3])*atf(:,[2,1,3])+acom*pix-0;
                     atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
                 else
                     [split] = fnsplitplace(split,set(which).vol,set(which).id,flags,loc,{tform});
@@ -303,7 +305,7 @@ for i=1:iters(ww)
                     
                     for sub=1:numel(set(which).adat)
                         arot = set(which).adat{sub};
-                        arot(:,1:3) = arot(:,1:3)*atf+com*pix;
+                        arot(:,1:3) = arot(:,[2,1,3])*atf(:,[2,1,3])+acom*pix-0;
                         atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
                     end
                 end
