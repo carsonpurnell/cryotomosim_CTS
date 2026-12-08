@@ -287,21 +287,23 @@ for i=1:iters(ww)
             if err==0 %on success, place in splits and working array
                 [inarray] = helper_arrayinsert(inarray,rot,loc);
                 
+                atf = tform.T(1:3,1:3);
                 if sub~=0
                     split.(set(which).id{sub}) = helper_arrayinsert(split.(set(which).id{sub}),rot,loc);
                     list.(set(which).id{sub})(end+1,:) = com;
                     
                     % need rotation
                     arot = set(which).adat{sub};
-                    arot(:,1:3) = arot(:,1:3)+com*pix;
+                    arot(:,1:3) = arot(:,1:3)*atf+com*pix;
                     atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
                 else
                     [split] = fnsplitplace(split,set(which).vol,set(which).id,flags,loc,{tform});
                     list = fnlist(list,set(which),com);
                     %list.(set(which).id)(end+1,:) = com;
+                    
                     for sub=1:numel(set(which).adat)
                         arot = set(which).adat{sub};
-                        arot(:,1:3) = arot(:,1:3)+com*pix;
+                        arot(:,1:3) = arot(:,1:3)*atf+com*pix;
                         atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
                     end
                 end
@@ -312,6 +314,10 @@ for i=1:iters(ww)
                 end
             end
             
+            % need to replace individual array/list write to unified system for single/plex/assembly
+            % placement methods need to generate a list of objects
+            % coords, transforms, and index - index 0 for plex/assembly
+            % assembly randomizer mode in write function, not initial placement method
     end
     
     %update locmaps in the classtype switch or after it?
