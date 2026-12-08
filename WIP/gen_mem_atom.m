@@ -39,7 +39,6 @@ param.seeds = round(param.num/param.frac)+0;
 %param = struct('num',num,'frac',frac,'memsz',memsz,'seeds',seeds);
 
 [minit,blobtable] = voronoiblobcells(box,param,mdict,param.prior);
-% problem: single membrane always in the middle, needs to be random
 
 [atoms,memcell,normcell] = blob2mem(minit,blobtable,mdict,pix,param.prior);
 
