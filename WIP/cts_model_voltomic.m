@@ -158,7 +158,7 @@ end
 %figure; sliceViewer(vesvol)
 [cts.model.targets, cts.splitmodel,cts.list,tmpatom] = helper_randomfill_voltomic(...
     cts.vol+constraint,param.layers,param.iters,...
-    memvol,nvecs,memskel,vesvol,param.density,'graph',opt.graph); 
+    memvol,nvecs,memskel,vesvol,param.density,param.pix,'graph',opt.graph); 
 % tmpatom, how to combine with existing model?
 %tmpatom = struct();
 %tmpatom.g = 0; %tmp garbage to tack on before atoms properly cumulated
@@ -189,7 +189,8 @@ if param.beads~=0 %bead generation and placement block
     cts.vol = cts.vol + cts.model.beads; 
     cts.model.particles = cts.vol;
 end
-cts_atom.vol = helper_atoms2vol(pix,cts_atom.model,size(vol)*pix);
+[cts_atom.particles,cts_atom.ice] = helper_atoms2vol(pix,cts_atom.model,size(vol)*pix);
+cts_atom.vol = cts_atom.particles+cts_atom.ice;
 
 if ~param.ice==0 % vitreous ice generator, randomized molecular h2o throughout the volume
     fprintf('Generating vitreous ice')
