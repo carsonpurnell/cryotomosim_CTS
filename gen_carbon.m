@@ -1,4 +1,4 @@
-function [carbon,perim] = gen_carbon(vol,pix,opt)
+function [carbon,perim,atoms] = gen_carbon(vol,pix,opt)
 %[carbon,perim] = gen_carbon(vol,pix,opt)
 %
 
@@ -48,7 +48,7 @@ pi = carbon(ix,1:3);
 perim = single([perim;pi;cperim]); perim = unique(perim,'rows');
 
 carbon(:,4) = 2.5088*1.5*atomfrac;
-
+atoms = carbon;
 if pix>0
     carbon = helper_atoms2vol(pix,carbon,vol,[0,0,0]);
     vol = round(vol/pix);
