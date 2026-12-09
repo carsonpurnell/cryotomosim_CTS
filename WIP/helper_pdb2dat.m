@@ -66,7 +66,10 @@ if strcmp(centering,'z')
 end
     
 for i=1:size(data,1)
-    if centering==0; com = mean(data{i,2}',1)'; end %need radius from geometric, not mass center
+    if centering==0
+        %com = mean(data{i,2}',1)'; % actual center of mass
+        [a,b] = bounds(data{i,2}'); com = ((a+b)/2)'; %geometric centroid
+    end %need radius from geometric, not mass center
     if centering==1; com = 0; end
     
     tmpco = data{i,2}-com;
