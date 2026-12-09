@@ -75,7 +75,7 @@ if param.grid(1)~=0 % new carbon grid and hole generator
         size(vol),pix,'thick',param.grid(1),'radius',param.grid(2));
     volcarb = helper_atoms2vol(pix,cts_atom.model.carbon,size(vol)*pix);
     cts.model.grid = cts.model.grid * 3.9; % for density match? need to get rid of init diff
-    all(volcarb*3.9==cts.model.grid,'all')
+    %all(volcarb*3.9==cts.model.grid,'all')
     %3.9 scalar is temporary to convert from scattering factor to Z number density value
     %size(cts.model.grid), size(cts.vol)
     %carbon grid sometimes fails to generate, off by 1 volume size
