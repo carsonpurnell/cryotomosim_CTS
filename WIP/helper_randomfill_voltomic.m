@@ -284,7 +284,7 @@ for i=1:iters(ww)
             [rot,tform,loc,err,com] = testcyto(inarray,locmap,sumvol,4);
             counts.f = counts.f + err; counts.s = counts.s + abs(err-1);
             
-            acom = com-[0.5,0.5,0.4]; % adjust center of mass to better match vol
+            acom = com-[0.5,0.5,0.5]; % adjust center to better match vol rounding
             
             if err==0 %on success, place in splits and working array
                 [inarray] = helper_arrayinsert(inarray,rot,loc);
@@ -293,7 +293,6 @@ for i=1:iters(ww)
                 if sub~=0
                     split.(set(which).id{sub}) = helper_arrayinsert(split.(set(which).id{sub}),rot,loc);
                     list.(set(which).id{sub})(end+1,:) = com;
-                    
                     
                     arot = set(which).adat{sub};
                     arot(:,1:3) = arot(:,[2,1,3])*atf(:,[2,1,3])+acom*pix-0;
