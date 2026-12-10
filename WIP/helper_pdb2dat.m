@@ -64,12 +64,13 @@ if strcmp(centering,'z')
     z = mean(tmpco(:,3));
     com = [0,0,z];
 end
-    
+
+% need global geocenter for .complex models?
 for i=1:size(data,1)
     if centering==0
         %com = mean(data{i,2}',1)'; % actual center of mass
         [a,b] = bounds(data{i,2}'); com = ((a+b)/2)'; %geometric centroid
-    end %need radius from geometric, not mass center
+    end
     if centering==1; com = 0; end
     
     tmpco = data{i,2}-com;
