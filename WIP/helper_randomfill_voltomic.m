@@ -177,13 +177,16 @@ for i=1:iters(ww)
     if strcmp(classtype,'NA')
         classtype = 'single';
     end
+    
+    awrite =  {}; %clear existing data in atomic write steps
+    
     switch classtype
         case 'bundle'
         [inarray, split, counts] = radialfill(inarray,set(which),18,split,counts);
         
         case 'cluster'
         sub = randi(numel(particle)); %get random selection from the group
-        [rot,~,loc,err,com] = testplace2(inarray,locmap,set(which).vol{sub},3);
+        [rot,tform,loc,err,com] = testplace2(inarray,locmap,set(which).vol{sub},3);
         counts.f = counts.f + err; counts.s = counts.s + abs(err-1);
         if err==0 %on success, place in splits and working array
             %counts.s=counts.s+1;
@@ -197,18 +200,29 @@ for i=1:iters(ww)
             [x,y,z] = sph2cart(az,el,abs(r));
             clusterpts = round([x;y;z]')+loc;
             
+            awrite{1,1} = sub; % record placement data
+            awrite{1,2} = (com-0.5)*pix;
+            awrite{1,3} = tform.T(1:3,[2,1,3]);
+            %awrite(2,:) = awrite(1,:); % diagnostic double intensity initial placement
+            
             %loop through points and try to place them
             for j=1:size(clusterpts,2)
                 sub = randi(numel(particle)); %new random member
                 
                 tform = randomAffine3d('Rotation',[0 360]); %generate random rotation matrix
                 rot = imwarp(set(which).vol{sub},tform); %generated rotated particle
-                [inarray,errc] = helper_arrayinsert(inarray,rot,clusterpts(:,j),'nonoverlap'); %test place
+                [inarray,errc] = helper_arrayinsert(inarray,rot,clusterpts(j,:),'nonoverlap'); %test place
                 if errc==0 %if nonoverlap record and add to split
                     counts.s=counts.s+1;
                     split.(set(which).id{sub}) = helper_arrayinsert(split.(set(which).id{sub}),rot,clusterpts(j,:));
                     com = clusterpts(j,:)+round(size(set(which).vol{sub}));
+                    com = clusterpts(j,:)+round(size(rot)/2);
                     list.(set(which).id{sub})(end+1,:) = com;
+                    
+                    qq = size(awrite,1)+1; % tmp index as end borks indexing
+                    awrite{qq,1} = sub; % record placement data for rest of cluster
+                    awrite{qq,2} = (com-0.5)*pix;
+                    awrite{qq,3} = tform.T(1:3,[2,1,3]);
                 end
             end
         end
@@ -284,29 +298,18 @@ for i=1:iters(ww)
             [rot,tform,loc,err,com] = testcyto(inarray,locmap,sumvol,4);
             counts.f = counts.f + err; counts.s = counts.s + abs(err-1);
             
-            acom = com-[0.5,0.5,0.5]; % adjust center to better match vol rounding
-            
             if err==0 %on success, place in splits and working array
                 [inarray] = helper_arrayinsert(inarray,rot,loc);
                 
-                atf = tform.T(1:3,1:3); % atomic transform matrix
+                awrite{1,1} = sub;
+                awrite{1,2} = (com-0.5)*pix; % convert from voxel to angstrom coordinate
+                awrite{1,3} = tform.T(1:3,[2,1,3]);
                 if sub~=0
                     split.(set(which).id{sub}) = helper_arrayinsert(split.(set(which).id{sub}),rot,loc);
                     list.(set(which).id{sub})(end+1,:) = com;
-                    
-                    arot = set(which).adat{sub};
-                    arot(:,1:3) = arot(:,[2,1,3])*atf(:,[2,1,3])+acom*pix-0;
-                    atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
                 else
                     [split] = fnsplitplace(split,set(which).vol,set(which).id,flags,loc,{tform});
                     list = fnlist(list,set(which),com);
-                    %list.(set(which).id)(end+1,:) = com;
-                    
-                    for sub=1:numel(set(which).adat)
-                        arot = set(which).adat{sub};
-                        arot(:,1:3) = arot(:,[2,1,3])*atf(:,[2,1,3])+acom*pix-0;
-                        atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
-                    end
                 end
                 if ismem==1 && strcmp(set(which).type,'vesicle')
                     [memin] = helper_arrayinsert(memin,-rot,loc);
@@ -319,6 +322,32 @@ for i=1:iters(ww)
             % placement methods need to generate a list of objects
             % coords, transforms, and index - index 0 for plex/assembly
             % assembly randomizer mode in write function, not initial placement method
+    end
+    for zz=1:size(awrite,1)
+        sub = awrite{zz,1};
+        acom = awrite{zz,2};
+        tform = awrite{zz,3}; % might need nested tforms to make bundles/mems work
+        %if size(awrite,1)>1; awrite, end
+        if sub~=0
+            %split.(set(which).id{sub}) = helper_arrayinsert(split.(set(which).id{sub}),rot,loc);
+            %list.(set(which).id{sub})(end+1,:) = com;
+            
+            arot = set(which).adat{sub};
+            %arot(:,1:3) = arot(:,[2,1,3])*awrite{1,3}(:,[2,1,3])+acom*pix-0;
+            arot(:,1:3) = arot(:,[2,1,3])*tform+acom;
+            atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
+        else % for complex write all subs
+            %[split] = fnsplitplace(split,set(which).vol,set(which).id,flags,loc,{tform});
+            %list = fnlist(list,set(which),com);
+            %list.(set(which).id)(end+1,:) = com;
+            
+            for sub=1:numel(set(which).adat)
+                arot = set(which).adat{sub};
+                arot(:,1:3) = arot(:,[2,1,3])*tform+acom;
+                atom.(set(which).id{sub}) = [atom.(set(which).id{sub});arot];
+            end
+        end
+        %if any(ismember(flags,{'complex','assembly'}))
     end
     
     %update locmaps in the classtype switch or after it?
