@@ -65,13 +65,20 @@ if strcmp(centering,'z')
     com = [0,0,z];
 end
 
+isori = find(contains(data(:,3),'origin'));
+if ~isempty(isori)
+    centering = 1; data(isori,:) = []; % if origin found, remove its record and assume center
+end
+
 % need global geocenter for .complex models?
+% also for OPM models with embedded origin
 for i=1:size(data,1)
     if centering==0
         %com = mean(data{i,2}',1)'; % actual center of mass
         [a,b] = bounds(data{i,2}'); com = ((a+b)/2)'; %geometric centroid
     end
     if centering==1; com = 0; end
+    
     
     tmpco = data{i,2}-com;
     tmpint = atomdict(data{i,1},'sc')';
