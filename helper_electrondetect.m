@@ -35,6 +35,7 @@ ixr(ix) = 1:numel(ix); %generate reverse sorting index
 dose = param.dose; %.*param.pix^2; %convert dose in e/A^2 to e/pixel - currently deprecated
 if numel(param.dose)==1
     dose = dose/size(tilt,3); %single dose distributed across tilts evenly
+    dose = repmat(dose,1,size(tilt,3));
 else
     dose = dose(ix); %for weighting just sort the weights to the tilts
 end
@@ -124,7 +125,23 @@ if param.raddamage>0
 else
     irad = tilt; %rad = 0;
 end
-detect = poissrnd(irad.*newscatter*dw,size(irad));
+%{
+for i =1:numel(dw)
+    size(irad(:,:,i))
+    size(newscatter) % bad size
+    size(dw) % bad size
+    tmp = irad(:,:,i);
+    size(tmp)
+    tmp = tmp*newscatter*dw(i); % this one is the problem
+    size(detect(:,:,i))
+    size(irad(:,:,i))
+    detect(:,:,i) = poissrnd(tmp,size(tmp));
+end
+%}
+size(irad)
+size(newscatter)
+size(dw)
+detect = poissrnd(irad.*newscatter.*permute(dw,[3,1,2]),size(irad));
 
 rad = rad(:,:,ixr);
 detect = detect(:,:,ixr); %reverse the sort so the output tiltseries is a continuous rotation
