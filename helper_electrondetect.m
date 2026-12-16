@@ -125,22 +125,7 @@ if param.raddamage>0
 else
     irad = tilt; %rad = 0;
 end
-%{
-for i =1:numel(dw)
-    size(irad(:,:,i))
-    size(newscatter) % bad size
-    size(dw) % bad size
-    tmp = irad(:,:,i);
-    size(tmp)
-    tmp = tmp*newscatter*dw(i); % this one is the problem
-    size(detect(:,:,i))
-    size(irad(:,:,i))
-    detect(:,:,i) = poissrnd(tmp,size(tmp));
-end
-%}
-size(irad)
-size(newscatter)
-size(dw)
+
 detect = poissrnd(irad.*newscatter.*permute(dw,[3,1,2]),size(irad));
 
 rad = rad(:,:,ixr);
