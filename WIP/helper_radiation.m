@@ -10,7 +10,7 @@ arguments
     opt.byslice = 1
 end
 if rad==0; out=vol; loss=0; noise=0; return; end
-rads = .02*rad*dose*pix^0; % arbitrary scalar for parameter values to map correctly to intensity
+rads = dose.*.02*rad*pix^0; % arbitrary scalar for parameter values to map correctly to intensity
 
 % quantification from https://journals.iucr.org/s/issues/2011/03/00/xh5022/xh5022.pdf
 H = 8e2; % conversion constant for electrons -  signalout = ideal * exp(-log(2)*dose/(pix*H));
@@ -19,10 +19,10 @@ loss = zeros(size(vol)); noise = loss;
 if opt.byslice
     for i=1:size(vol,3)
         sc = (i+1)/size(vol,3); % 1 placeholder for pre-exposures?
-        r = rads*sc; 
+        r = rads(i)*sc; 
         f = ceil(10/pix+r/10)*2+1;
         noise(:,:,i) = r*pix*5*randn(size(vol,[1,2])); % gaussian component
-        decay = 1-(1-exp(-dose*sc*pix/H))/2;
+        decay = 1-(1-exp(-dose(i)*sc*pix/H))/2;
         loss(:,:,i) = imgaussfilt3(vol(:,:,i),r/10,'FilterSize',f)*decay;
     end
 else
