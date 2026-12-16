@@ -139,6 +139,7 @@ end
 logsim(param,'cts_param_simulate.log')
 
 cd(userpath) %return to the user directory
+disp('simulation complete!')
 end
 
 %% internal functions
